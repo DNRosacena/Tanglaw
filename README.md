@@ -54,6 +54,9 @@ Click a verse, then Shift-click another, or drag across them. Ctrl-click adds or
 | heal* | heal, healed, healing |
 | "mark" | The word, when it is also the name of a book |
 
+## Hymns
+2,583 hymns whose words are in the public domain are included. Press **Hymn library** in Songs, or search as usual: they appear below your own songs. Using or editing one copies it into your songs, so the original stays as it was. Newer worship songs are under copyright. Import those from EasyWorship or type them in, with the licence your church has.
+
 ## Backgrounds
 Twenty landscape photos and seven plain or moving backgrounds are included. Choose one with **Background** above the slides in Preview, by right-clicking an item in the service, or in a theme. Your own pictures in Media appear there too.
 
@@ -94,4 +97,4 @@ Tanglaw checks this page's Releases for a newer version. Press Update, then Rest
 
 ## Licences
 Docking: dockview-core, MIT licence (see `app/vendor`).
-KJV text: github.com/farskipper/kjv, MIT licence. Words in [brackets] were added by the translators. Ang Biblia (1905): github.com/scrollmapper/bible_databases. Landscape photos: see `app/bg/CREDITS.md`. Fonts are under the SIL Open Font License (see `app/fonts`). `ffmpeg.exe` is a separate GPL program: source at ffmpeg.org, build from github.com/eugeneware/ffmpeg-static.
+KJV text: github.com/farskipper/kjv, MIT licence. Words in [brackets] were added by the translators. Ang Biblia (1905): github.com/scrollmapper/bible_databases. Hymns: github.com/dexiadigi-cloud/hymn-desk (words checked against Hymnary.org), the Open Hymnal Project, github.com/emnextech/bible-hymns and other public hymnals. Landscape photos: see `app/bg/CREDITS.md`. Fonts are under the SIL Open Font License (see `app/fonts`). `ffmpeg.exe` is a separate GPL program: source at ffmpeg.org, build from github.com/eugeneware/ffmpeg-static.

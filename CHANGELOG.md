@@ -4,6 +4,7 @@
 - Bible: the verses you choose now go together on one slide. Ctrl-click, Shift-click or drag over verses to choose several. To go back to separate slides, use the menu that says "All on one slide".
 - Bible: new default look, “Church blue”: bold white Tahoma on blue, with the reference right below the words. Your other themes are still there. To use it for songs too, right-click it in Themes.
 - Bible: the King James text now has LORD in capitals and [brackets] around words the translators added. You can turn the brackets off in Settings.
+- A library of 2,583 public domain hymns. Press Hymn library in Songs, or just search: hymns appear below your own songs. A hymn you use or edit is copied into your songs.
 - 20 landscape backgrounds, with a picture chooser.
 - Bible: type separate verses with commas, for example Lamentations 3:22-23, 25.
 - Bible: the reference grows with the text, and has its own size in the theme.

@@ -228,6 +228,7 @@ handle('load', () => {
 });
 const bibleFiles = {};
 handle('save', (name, v) => { if (!STORES.includes(name)) throw new Error('Unknown store'); cache[name] = v; writeStore(name, v); });
+handle('hymns', () => JSON.parse(fs.readFileSync(path.join(__dirname, 'data/hymns.json'), 'utf8')));
 handle('bible', id => JSON.parse(fs.readFileSync(bibleFiles[id], 'utf8')));
 handle('bible-add', b => { const id = 'own-' + crypto.randomUUID(), f = path.join(BIBLES, id + '.json'); const o = { id, name: b.name, abbr: b.abbr, lang: b.lang || '', books: b.books }; fs.writeFileSync(f, JSON.stringify(o)); bibleFiles[id] = f; return { id, name: o.name, abbr: o.abbr, lang: o.lang, own: true }; });
 handle('bible-remove', id => { const f = bibleFiles[id]; if (f && f.startsWith(BIBLES)) { fs.unlinkSync(f); delete bibleFiles[id]; } });

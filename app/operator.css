@@ -59,3 +59,4 @@ dialog{background:var(--panel);color:var(--ink);border:1px solid var(--line);bor
 .row.pick,.thumb.pick{background:var(--tint);color:var(--on-tint)}.thumb.pick{border-color:var(--blue)}.row.pick .sub,.row.pick>svg{color:inherit}.grip{cursor:default}#band{position:fixed;z-index:60;border:1px solid var(--blue);background:color-mix(in srgb,var(--blue) 22%,transparent);pointer-events:none}
 #nextbox{overflow:visible}.screen:has(#nextbox){padding:11px}.over{position:absolute;inset:0}.over .box.sel:not(.cropping){outline-width:1px}.umd button.on{background:#35d07a;color:#08130c}#verses,.verse{user-select:none}
 dialog h3{margin:6px 0 0;font-size:13px;font-weight:600}dialog .thumb.sel{border-color:var(--blue)}dialog .f>button{text-align:left}
+.count.head{margin-top:8px;border-top:1px solid var(--line);padding-top:8px;font-weight:600}
