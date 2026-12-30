@@ -60,3 +60,4 @@ dialog{background:var(--panel);color:var(--ink);border:1px solid var(--line);bor
 #nextbox{overflow:visible}.screen:has(#nextbox){padding:11px}.over{position:absolute;inset:0}.over .box.sel:not(.cropping){outline-width:1px}.umd button.on{background:#35d07a;color:#08130c}#verses,.verse{user-select:none}
 dialog h3{margin:6px 0 0;font-size:13px;font-weight:600}dialog .thumb.sel{border-color:var(--blue)}dialog .f>button{text-align:left}
 .count.head{margin-top:8px;border-top:1px solid var(--line);padding-top:8px;font-weight:600}
+#menubar .brand{width:19px;height:19px;margin:0 5px 0 4px;flex:none}#boot picture{margin-bottom:6px}#boot img{display:block}

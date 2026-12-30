@@ -62,7 +62,7 @@ function writeStore(name, value) {
 }
 
 /* ---------- one file resolver for the app and for phones on the network ---------- */
-const TYPES = { html: 'text/html; charset=utf-8', js: 'text/javascript', mjs: 'text/javascript', css: 'text/css', woff2: 'font/woff2', svg: 'image/svg+xml', json: 'application/json',
+const TYPES = { html: 'text/html; charset=utf-8', js: 'text/javascript', mjs: 'text/javascript', css: 'text/css', woff2: 'font/woff2', svg: 'image/svg+xml', ico: 'image/x-icon', json: 'application/json',
   jpg: 'image/jpeg', jpeg: 'image/jpeg', png: 'image/png', gif: 'image/gif', webp: 'image/webp', bmp: 'image/bmp',
   mp4: 'video/mp4', m4v: 'video/mp4', mov: 'video/mp4', webm: 'video/webm', mkv: 'video/x-matroska', mp3: 'audio/mpeg', wav: 'audio/wav', m4a: 'audio/mp4', ogg: 'audio/ogg' };
 function resolveFile(pathname) {
@@ -97,11 +97,18 @@ function lock(win) {
   win.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
   win.webContents.on('will-navigate', e => e.preventDefault());
 }
+const ICON = path.join(__dirname, 'app/icons', process.platform === 'win32' ? 'tanglaw.ico' : 'tanglaw.png');
+// A desktop shortcut with the Tanglaw icon. The icon is kept with the user's data, so it stays when an update removes older versions.
+function desktopShortcut() {
+  const exe = path.join(T.home, 'Tanglaw.exe'); if (process.platform !== 'win32' || !fs.existsSync(exe)) throw new Error('Tanglaw.exe was not found.');
+  const icon = path.join(app.getPath('userData'), 'tanglaw.ico'), file = path.join(app.getPath('desktop'), 'Tanglaw.lnk'); fs.copyFileSync(ICON, icon);
+  if (!shell.writeShortcutLink(file, fs.existsSync(file) ? 'replace' : 'create', { target: exe, cwd: T.home, icon, iconIndex: 0, description: 'Worship slides and live streaming' })) throw new Error('Windows did not allow the shortcut.'); return file;
+}
 function createOperator() {
   nativeTheme.themeSource = LOOKS[readStore('settings')?.look] || 'dark'; // set first, so the window never flashes the wrong colour
-  operator = new BrowserWindow({ width: 1440, height: 900, minWidth: 1100, minHeight: 680, show: false, backgroundColor: nativeTheme.shouldUseDarkColors ? '#15171a' : '#bfc4cb', title: 'Tanglaw', autoHideMenuBar: true, webPreferences });
+  operator = new BrowserWindow({ width: 1440, height: 900, minWidth: 1100, minHeight: 680, show: false, backgroundColor: nativeTheme.shouldUseDarkColors ? '#15171a' : '#bfc4cb', title: 'Tanglaw', icon: ICON, autoHideMenuBar: true, webPreferences });
   lock(operator); operator.removeMenu();
-  operator.webContents.setWindowOpenHandler(({ url }) => url.split('#')[0] === 'app://tanglaw/popout.html' ? { action: 'allow', overrideBrowserWindowOptions: { autoHideMenuBar: true, title: 'Tanglaw', backgroundColor: nativeTheme.shouldUseDarkColors ? '#15171a' : '#bfc4cb', webPreferences: { ...webPreferences, preload: undefined } } } : { action: 'deny' }); // docks opened in their own window
+  operator.webContents.setWindowOpenHandler(({ url }) => url.split('#')[0] === 'app://tanglaw/popout.html' ? { action: 'allow', overrideBrowserWindowOptions: { autoHideMenuBar: true, title: 'Tanglaw', icon: ICON, backgroundColor: nativeTheme.shouldUseDarkColors ? '#15171a' : '#bfc4cb', webPreferences: { ...webPreferences, preload: undefined } } } : { action: 'deny' }); // docks opened in their own window
   operator.maximize(); operator.show(); // shown before it loads, so a slow start is visible
   const wc = operator.webContents, edit = w => w.webContents.on('context-menu', (e, p) => { if (p.isEditable) Menu.buildFromTemplate([{ role: 'undo' }, { type: 'separator' }, { role: 'cut', enabled: p.editFlags.canCut }, { role: 'copy', enabled: p.editFlags.canCopy }, { role: 'paste', enabled: p.editFlags.canPaste }, { type: 'separator' }, { role: 'selectAll' }]).popup({ window: w }); }); edit(operator); wc.on('did-create-window', edit);
   wc.on('did-fail-load', (e, code, text, url, main) => { log('page failed', code, text, url); if (main && !started) dialog.showErrorBox('Tanglaw could not start', `${text} (${code})\n\nDetails are in:\n${LOG}`); });
@@ -135,7 +142,7 @@ function setOut(kind, id) {
   if (old && !windowed && !old._windowed) { old.setBounds(d.bounds); old.setFullScreen(true); return; }
   if (old) { outs[kind] = null; old.destroy(); }
   const win = new BrowserWindow({ ...(windowed ? { width: 960, height: 540 } : { ...d.bounds, frame: false, fullscreen: true, skipTaskbar: true, alwaysOnTop: true }),
-    backgroundColor: '#000', show: false, autoHideMenuBar: true, title: { room: 'Projector', stage: 'Stage screen', hall: 'Main hall' }[kind], webPreferences });
+    backgroundColor: '#000', show: false, icon: ICON, autoHideMenuBar: true, title: { room: 'Projector', stage: 'Stage screen', hall: 'Main hall' }[kind], webPreferences });
   win._windowed = windowed; outs[kind] = win; lock(win); win.removeMenu();
   win.loadURL(`app://tanglaw/${kind}.html`);
   win.once('ready-to-show', () => { win.showInactive(); if (operator) operator.focus(); });
@@ -151,7 +158,7 @@ function lanAddress() {
   const all = Object.values(os.networkInterfaces()).flat().filter(a => a.family === 'IPv4' && !a.internal);
   return (all.find(a => a.address.startsWith('192.168.')) || all[0] || { address: '127.0.0.1' }).address;
 }
-const PUBLIC = /^\/(hall|hall\.js|tv|tv\.js|bg\/[\w-]+\.\w+|remote\.html|stage\.html|remote\.js|stage-page\.js|screen\.js|link\.js|screen\.css|fonts\/[\w-]+\.woff2)$/;
+const PUBLIC = /^\/(hall|hall\.js|tv|tv\.js|bg\/[\w-]+\.\w+|icons\/[\w-]+\.\w+|remote\.html|stage\.html|remote\.js|stage-page\.js|screen\.js|link\.js|screen\.css|fonts\/[\w-]+\.woff2)$/;
 function handleHttp(req, res) {
   const u = new URL(req.url, 'http://x');
   const send = (s, t) => { res.writeHead(s, { 'Content-Type': 'text/plain' }); res.end(t); };
@@ -254,11 +261,11 @@ let cpuWas = null;
 handle('cpu', () => { const t = os.cpus().reduce((a, c) => { const all = Object.values(c.times).reduce((x, y) => x + y); return [a[0] + all, a[1] + c.times.idle]; }, [0, 0]), w = cpuWas; cpuWas = t; return w && t[0] > w[0] ? Math.round(100 * (1 - (t[1] - w[1]) / (t[0] - w[0]))) : 0; });
 handle('displays', displays);
 const updater = new Updater({ T, log, notify: v => tell('update', v), base: process.env.TANGLAW_UPDATES, fetch: (u, o) => net.fetch(u, o) });
-handle('version', () => ({ version: VERSION, rolledBack: T.rolledBack }));
+handle('version', () => ({ version: VERSION, windows: process.platform === 'win32', rolledBack: T.rolledBack }));
 handle('update-check', () => updater.check());
 handle('update-install', () => updater.install());
 handle('started', () => { started = true; log('started'); try { updater.confirm(); } catch (e) { log('confirm', e); } fs.rmSync(MARK, { force: true }); });
-handle('safe', () => safe); handle('show-log', () => shell.showItemInFolder(LOG)); handle('restart', s => restart(s ? ['--safe'] : []));
+handle('safe', () => safe); handle('shortcut', () => desktopShortcut()); handle('show-log', () => shell.showItemInFolder(LOG)); handle('restart', s => restart(s ? ['--safe'] : []));
 handle('look', v => { nativeTheme.themeSource = LOOKS[v] || 'system'; });
 /* This PC joins another Tanglaw. The window reaches the other PC through /link/, so it can only talk to the address the operator typed. */
 handle('hall-join', c => {

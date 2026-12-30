@@ -1,3 +1,5 @@
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/tanglaw-dark.svg"><img src="docs/tanglaw-light.svg" alt="Tanglaw" width="420"></picture>
+
 # Tanglaw
 
 Worship slides for the room and a camera production for people online, in one Windows app.
