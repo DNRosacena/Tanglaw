@@ -1,5 +1,14 @@
 # What is new
 
+## 0.7.0
+- Bible: the verses you choose now go together on one slide. Ctrl-click, Shift-click or drag over verses to choose several. To go back to separate slides, use the menu that says "All on one slide".
+- Bible: the reference grows with the text, and has its own size in the theme.
+- Right-click works on songs, verses, media, themes, the service list, slides, scenes, sources, sound and monitors.
+- Drag over empty space to select several songs, files or service items, as in File Explorer. Then drag them to the service, or right-click.
+- Preview: move, resize and crop a picture or video before you show it.
+- "Add to the corner of every scene" puts your logo in all scenes at once. Right-click the picture in Media.
+- "Next slides" and "Live slides" are now called "Slides in Preview" and "Slides on screen".
+
 ## 0.6.1
 - Media: choose Fit, Fill or Stretch for each picture and video. It changes on screen right away, and videos keep playing.
 - Sources have the same three choices. Double-click a source to find them.

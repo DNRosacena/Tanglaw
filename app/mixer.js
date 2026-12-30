@@ -113,7 +113,7 @@ class Mixer {
     else {
       const m = f.slide.kind === 'media' && f.mode === 'show' ? f.slide.media : null;
       if (f.slide.kind === 'live' && f.mode === 'show') { ctx.fillStyle = '#000'; ctx.fillRect(x, y, w, h); if (this.back) this.put(ctx, this.back.v, x, y, w, h); }
-      else if (m && m.kind !== 'audio') { ctx.fillStyle = '#000'; ctx.fillRect(x, y, w, h); this.put(ctx, m.kind === 'image' ? this.pic(mediaUrl(m)) : this.player || this.pic(''), x, y, w, h, m.fit); }
+      else if (m && m.kind !== 'audio') { ctx.fillStyle = '#000'; ctx.fillRect(x, y, w, h); this.put(ctx, m.kind === 'image' ? this.pic(mediaUrl(m)) : this.player || this.pic(''), x + (m.at?.x || 0) * w, y + (m.at?.y || 0) * h, (m.at?.w ?? 1) * w, (m.at?.h ?? 1) * h, m.fit, m.at?.crop); }
       else { const b = f.bg; if (b.kind === 'image') this.put(ctx, this.pic(mediaUrl(b)), x, y, w, h); if (b.kind === 'video') this.put(ctx, this.bgVideo(mediaUrl(b)), x, y, w, h); if (b.dim) { ctx.fillStyle = `rgba(0,0,0,${b.dim})`; ctx.fillRect(x, y, w, h); } this.words(ctx, f, x, y, w, h); }
     }
     ctx.restore();

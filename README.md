@@ -21,6 +21,10 @@ Every part of the window is a dock. Drag a tab to move it, drop it on another do
 - Layout menu: Studio, Slides only, Streaming, and Reset this layout. Your own arrangement is saved by itself.
 - The two small buttons on each dock open it in its own window, or make it fill the window.
 - Preview is what comes next in the room. Scene preview is what comes next online. Show now and Transition send them out.
+- Slides in Preview lists every slide of the thing you have lined up. Nobody sees these yet. Slides on screen lists the slides of what the projector is showing now; click one to jump to it.
+- Pictures and videos can be moved, resized and cropped in Preview. Press Show now to send the change to the projector.
+- Right-click almost anything to see what you can do with it.
+- To select several songs, files or service items, Ctrl-click, Shift-click, or drag a box from an empty part of a row. Drag by the name to move them.
 - Studio mode off: clicking a scene sends it online at once.
 - Appearance menu: dark, light, or same as Windows.
 
@@ -35,6 +39,10 @@ Blue means selected or next. Red always means on air.
 | 1 to 9 | Jump to that slide |
 | B, C, L | Black, hide words, logo |
 | Ctrl + F | Search |
+
+## Choosing verses
+
+Click a verse, then Shift-click another, or drag across them. Ctrl-click adds or removes one verse. They go together on one slide. For separate slides, change “All on one slide” in the Bible library.
 
 ## Finding verses
 | Type | Finds |

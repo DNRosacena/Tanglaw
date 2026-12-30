@@ -28,9 +28,9 @@ class Screen {
     const fade = f.theme.fade ?? 350, off = f.mode !== 'show';
     const bgKey = JSON.stringify(f.bg);
     if (bgKey !== this.bgKey) { this.bgKey = bgKey; this.swap(this.bg, this.makeBg(f.bg), this.started ? fade : 0); }
-    const fit = f.slide.media && (f.slide.media.fit || 'cover'), cKey = f.mode === 'clear' ? 'clear' : JSON.stringify([f.slide.media ? { ...f.slide, media: { ...f.slide.media, fit: 0 } } : f.slide, f.theme]);
+    const cKey = f.mode === 'clear' ? 'clear' : JSON.stringify([f.slide.media ? { ...f.slide, media: { ...f.slide.media, fit: 0, at: 0 } } : f.slide, f.theme]);
     if (cKey !== this.cKey) { this.cKey = cKey; clearInterval(this.tick); this.player = this.liveEl = this.mediaEl = null; this.refit = null; this.swap(this.content, f.mode === 'clear' ? null : this.makeContent(f), this.started ? fade : 0); }
-    if (this.mediaEl) this.mediaEl.style.objectFit = fit; // changing the shape never restarts a video
+    if (this.mediaEl) { this.mediaEl.how = f.slide.media; this.place(this.mediaEl); } // moving or reshaping never restarts a video
     this.black.style.opacity = f.mode === 'black' || (f.mode === 'logo' && !f.logo) ? 1 : 0;
     if (f.logo && this.logoId !== f.logo) { this.logoId = f.logo; const i = new Image(); i.src = mediaUrl({ id: f.logo }); this.logo.textContent = ''; this.logo.append(i); }
     this.logo.style.opacity = f.mode === 'logo' && f.logo ? 1 : 0;
@@ -49,7 +49,7 @@ class Screen {
     if (s.kind === 'media') {
       const m = s.media, el = document.createElement(m.kind === 'image' ? 'img' : m.kind);
       if (m.kind !== 'image') { el.loop = !!m.loop; el.autoplay = true; el.muted = !this.audio; this.player = el; }
-      if (m.kind !== 'audio') { d.style.background = '#000'; el.className = 'bgm'; this.mediaEl = el; el.style.objectFit = m.fit || 'cover'; }
+      if (m.kind !== 'audio') { d.style.background = '#000'; el.className = 'bgm'; el.style.cssText = 'position:absolute;object-fit:fill;max-width:none'; const box = document.createElement('div'); box.style.cssText = 'position:absolute;overflow:hidden'; box.append(el); d.append(box); this.mediaEl = el; el.how = m; el.onload = el.onloadedmetadata = () => this.place(el); el.src = mediaUrl(m); return d; }
       el.src = mediaUrl(m); d.append(el); return d;
     }
     if (s.kind === 'live') { const el = this.liveEl = document.createElement('video'); el.autoplay = true; el.muted = !this.audio; el.className = 'bgm'; d.style.background = '#000'; el.srcObject = this.live || null; d.append(el); return d; }
@@ -68,5 +68,12 @@ class Screen {
     return d;
   }
   setLive(stream) { this.live = stream; if (this.liveEl) this.liveEl.srcObject = stream || null; } // the camera of the second hall
+  // Puts a picture or video into its box: crop first, then fit, fill or stretch.
+  place(el) {
+    const m = el.how, a = m.at || { x: 0, y: 0, w: 1, h: 1 }, c = a.crop || { l: 0, t: 0, r: 0, b: 0 }, W = a.w * 1920, H = a.h * 1080, iw = el.videoWidth || el.naturalWidth, ih = el.videoHeight || el.naturalHeight, b = el.parentNode; if (!b) return;
+    b.style.left = a.x * 100 + '%'; b.style.top = a.y * 100 + '%'; b.style.width = a.w * 100 + '%'; b.style.height = a.h * 100 + '%'; if (!iw) return;
+    const cw = iw * (1 - c.l - c.r), ch = ih * (1 - c.t - c.b); let kx = W / cw, ky = H / ch; if (m.fit !== 'fill') kx = ky = m.fit === 'contain' ? Math.min(kx, ky) : Math.max(kx, ky);
+    el.style.width = iw * kx + 'px'; el.style.height = ih * ky + 'px'; el.style.left = (W - cw * kx) / 2 - c.l * iw * kx + 'px'; el.style.top = (H - ch * ky) / 2 - c.t * ih * ky + 'px'; el.style.clipPath = `inset(${c.t * 100}% ${c.r * 100}% ${c.b * 100}% ${c.l * 100}%)`;
+  }
   command(c) { const v = this.player; if (!v) return; if (c.do === 'play') v.play(); if (c.do === 'pause') v.pause(); if (c.do === 'seek') v.currentTime = c.value; if (c.do === 'volume') v.volume = c.value; }
 }

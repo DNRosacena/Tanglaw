@@ -1,5 +1,5 @@
 'use strict';
-const { app, BrowserWindow, ipcMain, dialog, screen, protocol, session, shell, powerSaveBlocker, desktopCapturer, safeStorage, nativeTheme, net } = require('electron');
+const { app, BrowserWindow, ipcMain, dialog, screen, protocol, session, shell, powerSaveBlocker, desktopCapturer, safeStorage, nativeTheme, net, Menu } = require('electron');
 const fs = require('fs'), fsp = fs.promises, path = require('path'), http = require('http'), os = require('os'), crypto = require('crypto');
 const { Readable } = require('stream');
 const { importEasyWorship } = require('./lib/easyworship');
@@ -103,7 +103,8 @@ function createOperator() {
   lock(operator); operator.removeMenu();
   operator.webContents.setWindowOpenHandler(({ url }) => url.split('#')[0] === 'app://tanglaw/popout.html' ? { action: 'allow', overrideBrowserWindowOptions: { autoHideMenuBar: true, title: 'Tanglaw', backgroundColor: nativeTheme.shouldUseDarkColors ? '#15171a' : '#bfc4cb', webPreferences: { ...webPreferences, preload: undefined } } } : { action: 'deny' }); // docks opened in their own window
   operator.maximize(); operator.show(); // shown before it loads, so a slow start is visible
-  const wc = operator.webContents; wc.on('did-fail-load', (e, code, text, url, main) => { log('page failed', code, text, url); if (main && !started) dialog.showErrorBox('Tanglaw could not start', `${text} (${code})\n\nDetails are in:\n${LOG}`); });
+  const wc = operator.webContents, edit = w => w.webContents.on('context-menu', (e, p) => { if (p.isEditable) Menu.buildFromTemplate([{ role: 'undo' }, { type: 'separator' }, { role: 'cut', enabled: p.editFlags.canCut }, { role: 'copy', enabled: p.editFlags.canCopy }, { role: 'paste', enabled: p.editFlags.canPaste }, { type: 'separator' }, { role: 'selectAll' }]).popup({ window: w }); }); edit(operator); wc.on('did-create-window', edit);
+  wc.on('did-fail-load', (e, code, text, url, main) => { log('page failed', code, text, url); if (main && !started) dialog.showErrorBox('Tanglaw could not start', `${text} (${code})\n\nDetails are in:\n${LOG}`); });
   wc.on('preload-error', (e, p, err) => log('preload', err)); wc.on('console-message', e => { if (e.level === 'error') log('page', e.message, e.sourceId + ':' + e.lineNumber); }); wc.on('unresponsive', () => log('window is not responding'));
   operator.loadURL('app://tanglaw/operator.html'); watchStart();
   operator.webContents.on('render-process-gone', (e, d) => {
@@ -299,7 +300,7 @@ app.whenReady().then(() => {
     if (!r) return new Response('Not found', { status: 404 });
     return new Response(r.body ? Readable.toWeb(r.body) : null, { status: r.status, headers: r.headers });
   });
-  const allowed = new Set(['media', 'display-capture', 'fullscreen']);
+  const allowed = new Set(['media', 'display-capture', 'fullscreen', 'clipboard-sanitized-write']);
   session.defaultSession.setPermissionRequestHandler((wc, p, cb) => cb(allowed.has(p) && !!((operator && wc === operator.webContents) || (outs.hall && wc === outs.hall.webContents))));
   session.defaultSession.setPermissionCheckHandler((wc, p) => allowed.has(p));
   powerSaveBlocker.start('prevent-display-sleep');

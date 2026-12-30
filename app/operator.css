@@ -56,3 +56,5 @@ dialog{background:var(--panel);color:var(--ink);border:1px solid var(--line);bor
 #boot{position:fixed;inset:0;z-index:200;background:var(--base);display:grid;place-content:center;justify-items:center;gap:8px;text-align:center}#boot h2{font-size:22px}#boot p{margin:0;color:var(--soft);max-width:60ch;user-select:text}#boot div{display:flex;gap:6px;margin-top:8px}
 #banner progress{width:220px;height:10px;accent-color:var(--blue)}
 .seg{display:flex}.seg button+button{border-left-width:0}.seg button.on{background:var(--blue);color:#fff}
+.row.pick,.thumb.pick{background:var(--tint);color:var(--on-tint)}.thumb.pick{border-color:var(--blue)}.row.pick .sub,.row.pick>svg{color:inherit}.grip{cursor:default}#band{position:fixed;z-index:60;border:1px solid var(--blue);background:color-mix(in srgb,var(--blue) 22%,transparent);pointer-events:none}
+#nextbox{overflow:visible}.screen:has(#nextbox){padding:11px}.over{position:absolute;inset:0}.over .box.sel:not(.cropping){outline-width:1px}.umd button.on{background:#35d07a;color:#08130c}#verses,.verse{user-select:none}

@@ -14,8 +14,10 @@ function parseRef(s) {
   const m = /^\s*((?:[1-3]|i{1,3}|1st|2nd|3rd)?\s*[\p{L}][\p{L}\s.\-]*?)\.?\s*(\d+)?(?:\s*[:. ]\s*(\d+)(?:\s*[-–]\s*(?:(\d+)\s*:\s*)?(\d+))?)?\s*$/iu.exec(s); if (!m) return null;
   const b = findBook(m[1]); if (b < 0) return null; if (!m[2] && squash(m[1]).length < 3) return null; const c = +(m[2] || 1), v1 = m[3] ? +m[3] : null; return { b, c, v1, c2: m[4] ? +m[4] : c, v2: m[5] ? +m[5] : v1, whole: !m[2] };
 }
-const refName = (r, lang) => `${(lang === 'Tagalog' ? TL : EN)[r.b]} ${r.c}:${r.v1}${r.c2 !== r.c ? `–${r.c2}:${r.v2}` : r.v2 !== r.v1 ? '–' + r.v2 : ''}`;
-function versesIn(bible, r) { const out = []; for (let c = r.c; c <= r.c2; c++) { const ch = bible.books[r.b]?.[c - 1]; if (!ch) break; const a = c === r.c ? r.v1 : 1, z = c === r.c2 ? Math.min(r.v2, ch.length) : ch.length; for (let v = a; v <= z; v++) if (ch[v - 1]) out.push({ c, v, t: ch[v - 1] }); } return out; }
+const runs = a => { const o = []; for (const v of a) { const l = o.at(-1); if (l && v === l[1] + 1) l[1] = v; else o.push([v, v]); } return o.map(([x, y]) => x === y ? x : x + '–' + y).join(', '); };
+// r.pick lists chosen verses that are not next to each other, as in John 3:16, 18
+const refName = (r, lang) => r.pick ? `${(lang === 'Tagalog' ? TL : EN)[r.b]} ${r.c}:${runs(r.pick)}` : `${(lang === 'Tagalog' ? TL : EN)[r.b]} ${r.c}:${r.v1}${r.c2 !== r.c ? `–${r.c2}:${r.v2}` : r.v2 !== r.v1 ? '–' + r.v2 : ''}`;
+function versesIn(bible, r) { const out = []; for (let c = r.c; c <= r.c2; c++) { const ch = bible.books[r.b]?.[c - 1]; if (!ch) break; const a = c === r.c ? r.v1 : 1, z = c === r.c2 ? Math.min(r.v2, ch.length) : ch.length; for (let v = a; v <= z; v++) if (ch[v - 1] && (!r.pick || r.pick.includes(v))) out.push({ c, v, t: ch[v - 1] }); } return out; }
 
 const SECTION = /^\s*\[?\s*((?:verse|chorus|pre-?chorus|bridge|tag|intro|ending|outro|refrain|interlude|koro|talata|slide)(?:\s*\d+)?)\s*\]?\s*:?\s*$/i;
 function songSections(lyrics) {
@@ -45,9 +47,10 @@ function marks(t, q) { const p = plain(t), hit = wordQuery(q).flatMap(r => [...p
 // Songs match while typing: every typed word must begin a word in the song.
 function songHit(s, q) { const w = plain(q).match(WORD) || [], has = t => { const p = plain(t || ''); return w.every(x => new RegExp(L0 + x, 'u').test(p)); }; return !w.length || has(s.title) ? 2 : has(s.title + ' ' + s.author + ' ' + s.lyrics) ? 1 : 0; }
 // Splits a passage into slides. In two languages, each slide holds the same verses.
-function verseSlides(bibles, r, { perSlide = 1, numbers = true, limit = 420 } = {}) {
+function verseSlides(bibles, r, { perSlide = 0, numbers = true, limit = 420 } = {}) { // 0 keeps the whole passage on one slide
+  if (!perSlide) perSlide = limit = Infinity;
   const A = versesIn(bibles[0], r), B = bibles[1] ? versesIn(bibles[1], r) : null, out = [], fmt = v => (numbers ? v.v + ' ' : '') + v.t; let g = [];
-  const flush = () => { if (!g.length) return; const f = g[0], z = g.at(-1), ref = { b: r.b, c: f.c, v1: f.v, c2: z.c, v2: z.v }; const b = B && B.filter(v => g.some(x => x.c === v.c && x.v === v.v)); const cap = refName(ref, bibles[0].lang) + ' ' + bibles[0].abbr + (B ? ' / ' + bibles[1].abbr : ''); out.push({ label: refName(ref, bibles[0].lang).replace(/^.* /, 'Verse '), text: g.map(fmt).join(' '), text2: b ? b.map(fmt).join(' ') || '—' : null, caption: cap, ref: cap, refs: bibles.map(x => refName(ref, x.lang) + ' ' + x.abbr) }); g = []; };
+  const flush = () => { if (!g.length) return; const f = g[0], z = g.at(-1), ref = { b: r.b, c: f.c, v1: f.v, c2: z.c, v2: z.v }; if (r.pick && z.v - f.v >= g.length) ref.pick = g.map(x => x.v); const b = B && B.filter(v => g.some(x => x.c === v.c && x.v === v.v)); const cap = refName(ref, bibles[0].lang) + ' ' + bibles[0].abbr + (B ? ' / ' + bibles[1].abbr : ''); out.push({ label: 'Verse ' + refName(ref, 'English').slice(EN[r.b].length + 1), text: g.map(fmt).join(' '), text2: b ? b.map(fmt).join(' ') || '—' : null, caption: cap, ref: cap, refs: bibles.map(x => refName(ref, x.lang) + ' ' + x.abbr) }); g = []; };
   for (const v of A) { if (g.length && (g.length >= perSlide || g.reduce((n, x) => n + x.t.length, 0) + v.t.length > limit)) flush(); g.push(v); } flush(); return out;
 }
 function readBible({ text, ext, name }) {
