@@ -89,21 +89,27 @@ class Mixer {
   block(key, w, h, paint) { // text is drawn once, then reused for every video frame
     key += `|${w}x${h}`; let c = this.text.get(key); if (!c) { c = document.createElement('canvas'); c.width = Math.max(1, w); c.height = Math.max(1, h); const x = c.getContext('2d'); x.textBaseline = 'alphabetic'; paint(x); this.text.set(key, c); if (this.text.size > 24) this.text.delete(this.text.keys().next().value); } return c;
   }
-  paintText(x, texts, t, box, max, shadow) {
-    const gap = 70 * box.k, cw = (box.w - gap * (texts.length - 1)) / texts.length; let z = max, L;
-    const set = () => { x.font = `${t.weight || 600} ${z}px ${FONT(t.font)}`; }; const src = texts.map(s => t.upper ? s.toUpperCase() : s);
-    for (;; z *= .95) { set(); L = src.map(s => this.wrap(x, s, cw)); if (z < 10 || (Math.max(...L.map(l => l.length)) * z * 1.24 <= box.h && L.every(l => l.every(s => x.measureText(s).width <= cw)))) break; }
-    x.fillStyle = t.color || '#fff'; x.textAlign = t.align || 'center'; if (shadow) { x.shadowColor = 'rgba(0,0,0,.7)'; x.shadowBlur = z * .12; x.shadowOffsetY = z * .035; }
-    L.forEach((lines, i) => { const hh = lines.length * z * 1.24, y0 = box.y + (t.valign === 'top' || texts.length > 1 && !box.mid ? 0 : t.valign === 'bottom' ? box.h - hh : (box.h - hh) / 2), x0 = box.x + i * (cw + gap) + (x.textAlign === 'center' ? cw / 2 : x.textAlign === 'right' ? cw : 0); lines.forEach((s, n) => x.fillText(s, x0, y0 + (n + .92) * z * 1.24)); });
-    return z;
+  paintText(x, texts, t, box, max, shadow) { // box.tags: small text after the last word. box.cap: size of a reference right below, compared with the text
+    const gap = 70 * box.k, cw = (box.w - gap * (texts.length - 1)) / texts.length, tags = box.tags || []; let z = max, L, low = 0;
+    const set = (q = z) => { x.font = `${t.weight || 600} ${q}px ${FONT(t.font)}`; }, src = texts.map((s, i) => (t.upper ? s.toUpperCase() : s) + (tags[i] ? ' ' + tags[i] : '')), below = () => box.cap ? Math.max(26 * box.k, z * box.cap) * 1.3 : 0;
+    for (;; z *= .95) { set(); L = src.map(s => this.wrap(x, s, cw)); if (z < 10 || (Math.max(...L.map(l => l.length)) * z * 1.24 + below() <= box.h && L.every(l => l.every(s => x.measureText(s).width <= cw)))) break; }
+    const put = (s, px, py) => { if (t.outline) { x.save(); x.lineJoin = 'round'; x.lineWidth = z * .07; x.strokeStyle = 'rgba(0,6,24,.9)'; x.strokeText(s, px, py); x.restore(); } x.fillText(s, px, py); };
+    x.fillStyle = t.color || '#fff'; x.textAlign = t.align || 'center'; if (shadow || t.outline) { x.shadowColor = 'rgba(0,0,0,.7)'; x.shadowBlur = z * .12; x.shadowOffsetY = z * .035; }
+    const F = x.measureText('x'), base = (z * 1.24 + F.fontBoundingBoxAscent - F.fontBoundingBoxDescent) / 2, most = Math.max(...L.map(l => l.length)); // the same baseline as the projector
+    L.forEach((lines, i) => { const hh = (box.cap ? most : lines.length) * z * 1.24, all = hh + below(), y0 = box.y + (t.valign === 'top' || texts.length > 1 && !box.mid && !box.cap ? 0 : t.valign === 'bottom' ? box.h - all : (box.h - all) / 2), x0 = box.x + i * (cw + gap) + (x.textAlign === 'center' ? cw / 2 : x.textAlign === 'right' ? cw : 0); low = Math.max(low, y0 + hh);
+      lines.forEach((s, n) => { const py = y0 + n * z * 1.24 + base, g = tags[i]; if (!g || n < lines.length - 1 || !s.endsWith(g)) return put(s, x0, py);
+        const a = s.slice(0, -g.length), al = x.textAlign, wa = x.measureText(a).width; set(z * .8); const wg = x.measureText(g).width, left = al === 'center' ? x0 - (wa + wg) / 2 : al === 'right' ? x0 - wa - wg : x0; x.textAlign = 'left'; put(g, left + wa, py); set(); put(a, left, py); x.textAlign = al; }); });
+    return { z, low, put };
   }
   words(ctx, f, x, y, w, h) {
     if (!f || f.mode !== 'show' || !['text', 'timer'].includes(f.slide.kind)) return; const s = f.slide, t = f.theme, k = w / 1920, m = (t.margin ?? 110) * k;
-    const main = s.kind === 'timer' ? (s.endAt > Date.now() ? clockText(s.endAt - Date.now()) : s.doneText || '0:00') : s.text;
-    ctx.drawImage(this.block(JSON.stringify(['full', main, s.text2, s.caption, t]), w, h, c => {
-      const cap = s.caption ? (t.capSize || 34) * k : 0, capL = cap ? (c.font = `${t.weight || 600} ${cap}px ${FONT(t.font)}`, this.wrap(c, s.caption, w - 2 * m)) : [], ch = capL.length * cap * 1.3 + (cap ? 22 * k : 0);
-      this.paintText(c, [main, ...(s.text2 ? [s.text2] : [])], t, { x: m, y: m * .75, w: w - 2 * m, h: h - 1.5 * m - ch, k }, (s.kind === 'timer' ? 330 : t.size || 84) * k, t.shadow !== false);
-      if (cap) { c.font = `${t.weight || 600} ${cap}px ${FONT(t.font)}`; c.globalAlpha = .86; capL.forEach((l, i) => c.fillText(l, c.textAlign === 'center' ? w / 2 : c.textAlign === 'right' ? w - m : m, h - m * .75 - (capL.length - 1 - i) * cap * 1.3 - cap * .25)); }
+    const main = s.kind === 'timer' ? (s.endAt > Date.now() ? clockText(s.endAt - Date.now()) : s.doneText || '0:00') : s.text, W = wordsOf(s, t), under = t.place === 'under' && s.kind === 'text';
+    ctx.drawImage(this.block(JSON.stringify(['full', main, s.text2, W.cap, W.tags, t]), w, h, c => {
+      const side = a => a === 'center' ? w / 2 : a === 'right' ? w - m : m;
+      if (under) { const ratio = W.cap ? (t.capSize || 34) / (t.size || 84) : 0, r = this.paintText(c, W.texts, t, { x: m, y: m * .75, w: w - 2 * m, h: h - 1.5 * m, k, tags: W.tags, cap: ratio }, (t.size || 84) * k, t.shadow !== false); if (W.cap) { const q = Math.max(26 * k, r.z * ratio); c.font = `${t.weight || 600} ${q}px ${FONT(t.font)}`; c.textAlign = t.capAlign || c.textAlign; const F = c.measureText('x'); r.put(W.cap, side(c.textAlign), r.low + (q * 1.3 + F.fontBoundingBoxAscent - F.fontBoundingBoxDescent) / 2); } return; }
+      const cap = W.cap ? (t.capSize || 34) * k : 0, capL = cap ? (c.font = `${t.weight || 600} ${cap}px ${FONT(t.font)}`, this.wrap(c, W.cap, w - 2 * m)) : [], ch = capL.length * cap * 1.3 + (cap ? 22 * k : 0);
+      this.paintText(c, [main, ...(s.text2 ? [s.text2] : [])], t, { x: m, y: m * .75, w: w - 2 * m, h: h - 1.5 * m - ch, k, tags: W.tags }, (s.kind === 'timer' ? 330 : t.size || 84) * k, t.shadow !== false);
+      if (cap) { c.font = `${t.weight || 600} ${cap}px ${FONT(t.font)}`; c.globalAlpha = .86; if (t.capAlign) c.textAlign = t.capAlign; capL.forEach((l, i) => c.fillText(l, side(c.textAlign), h - m * .75 - (capL.length - 1 - i) * cap * 1.3 - cap * .25)); }
     }), x, y);
   }
   slide(ctx, x, y, w, h) {

@@ -54,6 +54,9 @@ Click a verse, then Shift-click another, or drag across them. Ctrl-click adds or
 | heal* | heal, healed, healing |
 | "mark" | The word, when it is also the name of a book |
 
+## Backgrounds
+Twenty landscape photos and seven plain or moving backgrounds are included. Choose one with **Background** above the slides in Preview, by right-clicking an item in the service, or in a theme. Your own pictures in Media appear there too.
+
 ## Picture shapes
 Select a picture or video in Media, then choose Fit (show all of it), Fill (trim the edges) or Stretch (change its shape to fill the screen). Sources have the same choices in their properties.
 
@@ -91,4 +94,4 @@ Tanglaw checks this page's Releases for a newer version. Press Update, then Rest
 
 ## Licences
 Docking: dockview-core, MIT licence (see `app/vendor`).
-KJV and Ang Biblia (1905) texts come from github.com/scrollmapper/bible_databases. Fonts are under the SIL Open Font License (see `app/fonts`). `ffmpeg.exe` is a separate GPL program: source at ffmpeg.org, build from github.com/eugeneware/ffmpeg-static.
+KJV text: github.com/farskipper/kjv, MIT licence. Words in [brackets] were added by the translators. Ang Biblia (1905): github.com/scrollmapper/bible_databases. Landscape photos: see `app/bg/CREDITS.md`. Fonts are under the SIL Open Font License (see `app/fonts`). `ffmpeg.exe` is a separate GPL program: source at ffmpeg.org, build from github.com/eugeneware/ffmpeg-static.

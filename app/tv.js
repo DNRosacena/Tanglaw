@@ -20,7 +20,11 @@
   var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
 
   // src/screen-module.js
-  var FONT = (f) => '"'.concat(f || "Archivo", '", Archivo, "Segoe UI", sans-serif');
+  var wordsOf = (s, t) => {
+    const tag = t.verTag && s.abbr;
+    return { texts: [s.text || "", ...s.text2 ? [s.text2] : []], tags: tag ? s.abbr.map((a) => "(".concat(a.replace(/ /g, "\xA0"), ")")) : [], cap: tag ? s.bare : s.caption };
+  };
+  var FONT = (f) => '"'.concat(f || "Archivo", '", ').concat(f === "Tahoma" ? 'Verdana, "DejaVu Sans", ' : "", 'Archivo, "Segoe UI", sans-serif');
   var netKey = "";
   var mediaUrl = (m) => m.url || "/media/" + m.id + (netKey && "?key=" + netKey);
   function clockText(ms) {
@@ -187,22 +191,43 @@
       const mg = (_a = t.margin) != null ? _a : 110;
       w.style.top = w.style.bottom = mg * 0.75 + "px";
       w.style.left = w.style.right = mg + "px";
-      Object.assign(w.style, { fontFamily: FONT(t.font), fontWeight: t.weight || 600, color: t.color || "#fff", textAlign: t.align || "center", textTransform: t.upper ? "uppercase" : "none", textShadow: t.shadow === false ? "none" : "0 3px 10px rgba(0,0,0,.6), 0 0 3px rgba(0,0,0,.7)" });
+      Object.assign(w.style, { fontFamily: FONT(t.font), fontWeight: t.weight || 600, color: t.color || "#fff", textAlign: t.align || "center", textTransform: t.upper ? "uppercase" : "none", textShadow: t.outline ? [[1, 0], [-1, 0], [0, 1], [0, -1], [0.7, 0.7], [-0.7, 0.7], [0.7, -0.7], [-0.7, -0.7]].map(([x, y]) => "".concat(x * 0.038, "em ").concat(y * 0.038, "em .012em rgba(0,6,24,.9)")).join(",") + ", .05em .07em .09em rgba(0,0,0,.55)" : t.shadow === false ? "none" : "0 3px 10px rgba(0,0,0,.6), 0 0 3px rgba(0,0,0,.7)" });
       const body = document.createElement("div");
       body.className = "body";
       body.style.alignItems = s.text2 ? "flex-start" : { top: "flex-start", bottom: "flex-end" }[t.valign] || "center";
-      const cols = [s.text || "", ...s.text2 ? [s.text2] : []].map((x) => {
+      const W = wordsOf(s, t), cols = W.texts.map((x, i) => {
         const c = document.createElement("div");
         c.textContent = x;
+        if (W.tags[i]) {
+          const g = document.createElement("span");
+          g.style.fontSize = ".8em";
+          g.style.whiteSpace = "nowrap";
+          g.textContent = W.tags[i];
+          c.append(" ", g);
+        }
         body.append(c);
         return c;
-      });
+      }), under = t.place === "under" && s.kind === "text";
+      let cap = null;
+      if (under) {
+        body.style.flex = "none";
+        cols.forEach((c) => {
+          c.style.textWrap = "wrap";
+        });
+        body.style.alignItems = "flex-start";
+        w.style.justifyContent = { top: "flex-start", bottom: "flex-end" }[t.valign] || "center";
+      }
       w.append(body);
-      if (s.caption) {
-        const c = document.createElement("div");
+      if (W.cap) {
+        const c = cap = document.createElement("div");
         c.className = "cap";
-        c.textContent = s.caption;
+        c.textContent = W.cap;
         c.style.fontSize = (t.capSize || 34) + "px";
+        if (t.capAlign) c.style.textAlign = t.capAlign;
+        if (under) {
+          c.style.padding = 0;
+          c.style.opacity = 1;
+        }
         w.append(c);
       }
       d.append(w);
@@ -224,18 +249,20 @@
         cols[0].style.fontVariantNumeric = "tabular-nums";
       }
       const fit = () => {
-        if (!body.clientHeight) return;
+        if (!w.clientHeight) return;
         let lo = 16, hi = max;
         const ok = (n) => {
           body.style.fontSize = n + "px";
-          return cols.every((c) => c.scrollHeight <= body.clientHeight && c.scrollWidth <= c.clientWidth);
+          if (under && cap) cap.style.fontSize = Math.max(26, n * (t.capSize || 34) / max) + "px";
+          const room = under ? w.clientHeight - (cap ? cap.offsetHeight : 0) : body.clientHeight;
+          return cols.every((c) => c.scrollHeight <= room && c.scrollWidth <= c.clientWidth);
         };
         if (ok(hi)) return;
         while (hi - lo > 1) {
           const m = lo + hi >> 1;
           ok(m) ? lo = m : hi = m;
         }
-        body.style.fontSize = lo + "px";
+        ok(lo);
       };
       this.refit = fit;
       queueMicrotask(fit);

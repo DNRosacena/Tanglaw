@@ -54,10 +54,10 @@ function marks(t, q) { const p = plain(t), hit = wordQuery(q).flatMap(r => [...p
 // Songs match while typing: every typed word must begin a word in the song.
 function songHit(s, q) { const w = plain(q).match(WORD) || [], has = t => { const p = plain(t || ''); return w.every(x => new RegExp(L0 + x, 'u').test(p)); }; return !w.length || has(s.title) ? 2 : has(s.title + ' ' + s.author + ' ' + s.lyrics) ? 1 : 0; }
 // Splits a passage into slides. In two languages, each slide holds the same verses.
-function verseSlides(bibles, r, { perSlide = 0, numbers = true, limit = 420 } = {}) { // 0 keeps the whole passage on one slide
+function verseSlides(bibles, r, { perSlide = 0, numbers = true, brackets = true, limit = 420 } = {}) { // 0 keeps the whole passage on one slide
   if (!perSlide) perSlide = limit = Infinity;
-  const A = versesIn(bibles[0], r), B = bibles[1] ? versesIn(bibles[1], r) : null, out = [], fmt = v => (numbers ? v.v + ' ' : '') + v.t; let g = [];
-  const flush = () => { if (!g.length) return; const f = g[0], z = g.at(-1), ref = { b: r.b, c: f.c, v1: f.v, c2: z.c, v2: z.v }; if (r.pick && z.v - f.v >= g.length) ref.pick = g.map(x => x.v); const b = B && B.filter(v => g.some(x => x.c === v.c && x.v === v.v)); const cap = refName(ref, bibles[0].lang) + ' ' + bibles[0].abbr + (B ? ' / ' + bibles[1].abbr : ''); out.push({ label: 'Verse ' + refName(ref, 'English').slice(EN[r.b].length + 1), text: g.map(fmt).join(' '), text2: b ? b.map(fmt).join(' ') || '—' : null, caption: cap, ref: cap, refs: bibles.map(x => refName(ref, x.lang) + ' ' + x.abbr) }); g = []; };
+  const A = versesIn(bibles[0], r), B = bibles[1] ? versesIn(bibles[1], r) : null, out = [], fmt = v => (numbers ? v.v + ' ' : '') + (brackets ? v.t : v.t.replace(/[\[\]]/g, '')); let g = [];
+  const flush = () => { if (!g.length) return; const f = g[0], z = g.at(-1), ref = { b: r.b, c: f.c, v1: f.v, c2: z.c, v2: z.v }; if (r.pick && z.v - f.v >= g.length) ref.pick = g.map(x => x.v); const b = B && B.filter(v => g.some(x => x.c === v.c && x.v === v.v)); const cap = refName(ref, bibles[0].lang) + ' ' + bibles[0].abbr + (B ? ' / ' + bibles[1].abbr : ''); out.push({ label: 'Verse ' + refName(ref, 'English').slice(EN[r.b].length + 1), text: g.map(fmt).join(' '), text2: b ? b.map(fmt).join(' ') || '—' : null, caption: cap, ref: cap, bare: refName(ref, bibles[0].lang), abbr: bibles.slice(0, B ? 2 : 1).map(x => x.abbr), refs: bibles.map(x => refName(ref, x.lang) + ' ' + x.abbr) }); g = []; };
   for (const v of A) { if (g.length && (g.length >= perSlide || g.reduce((n, x) => n + x.t.length, 0) + v.t.length > limit)) flush(); g.push(v); } flush(); return out;
 }
 function readBible({ text, ext, name }) {
