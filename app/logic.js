@@ -9,8 +9,15 @@ function findBook(q) {
   for (const L of [EN, TL]) { const i = L.findIndex(b => squash(b).startsWith(q)); if (i >= 0) return i; }
   return -1;
 }
-// "john 3:16-18", "Juan 3 16", "ps 23", "1 cor 12:31-13:3"
+// Keeps the chosen verses that exist, in order. Verses with no gap become a plain range.
+function trimPick(r, last) { const p = r.pick.filter(v => v > 0 && v <= last).sort((a, b) => a - b); r = { ...r, pick: p, v1: p[0] || r.v1, v2: p.at(-1) || r.v2 }; if (!p.length || r.v2 - r.v1 + 1 === p.length) delete r.pick; return r; }
+// "john 3:16-18", "Juan 3 16", "ps 23", "1 cor 12:31-13:3", "lam 3:22-23, 25"
 function parseRef(s) {
+  const more = /^(.*\d)\s*((?:(?:,|;|&|\band\b|\bat\b)\s*\d+(?:\s*[-–]\s*\d+)?\s*)+)$/iu.exec(s);
+  if (more) { // more verses of the same chapter
+    const r = parseRef(more[1]); if (!r?.v1 || r.c2 !== r.c) return null; const all = new Set(), add = (x, y) => { for (let v = Math.min(x, y); v <= Math.min(Math.max(x, y), 200); v++) all.add(v); }; add(r.v1, r.v2); for (const x of more[2].matchAll(/(\d+)(?:\s*[-–]\s*(\d+))?/g)) add(+x[1], +(x[2] || x[1]));
+    return trimPick({ ...r, pick: [...all] }, 200);
+  }
   const m = /^\s*((?:[1-3]|i{1,3}|1st|2nd|3rd)?\s*[\p{L}][\p{L}\s.\-]*?)\.?\s*(\d+)?(?:\s*[:. ]\s*(\d+)(?:\s*[-–]\s*(?:(\d+)\s*:\s*)?(\d+))?)?\s*$/iu.exec(s); if (!m) return null;
   const b = findBook(m[1]); if (b < 0) return null; if (!m[2] && squash(m[1]).length < 3) return null; const c = +(m[2] || 1), v1 = m[3] ? +m[3] : null; return { b, c, v1, c2: m[4] ? +m[4] : c, v2: m[5] ? +m[5] : v1, whole: !m[2] };
 }

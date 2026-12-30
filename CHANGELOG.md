@@ -2,6 +2,7 @@
 
 ## 0.7.0
 - Bible: the verses you choose now go together on one slide. Ctrl-click, Shift-click or drag over verses to choose several. To go back to separate slides, use the menu that says "All on one slide".
+- Bible: type separate verses with commas, for example Lamentations 3:22-23, 25.
 - Bible: the reference grows with the text, and has its own size in the theme.
 - Right-click works on songs, verses, media, themes, the service list, slides, scenes, sources, sound and monitors.
 - Drag over empty space to select several songs, files or service items, as in File Explorer. Then drag them to the service, or right-click.

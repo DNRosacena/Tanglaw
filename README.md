@@ -48,6 +48,7 @@ Click a verse, then Shift-click another, or drag across them. Ctrl-click adds or
 | Type | Finds |
 |---|---|
 | John 3:16-18, Juan 3:16, 1 cor 13 | That passage |
+| Lamentations 3:22-23, 25 | Those verses of one chapter, together |
 | living water | Verses with both words |
 | "living water" | The words side by side |
 | heal* | heal, healed, healing |
