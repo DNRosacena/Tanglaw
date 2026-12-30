@@ -1,0 +1,31 @@
+{
+  "name": "tanglaw",
+  "productName": "Tanglaw",
+  "version": "0.6.0",
+  "description": "Worship presentation for churches",
+  "main": "launcher.js",
+  "scripts": {
+    "start": "electron .",
+    "tv": "node src/build-tv.js",
+    "dist": "electron-packager . Tanglaw --platform=win32 --arch=x64 --out=dist --overwrite --no-asar --extra-resource=bin/ffmpeg.exe --ignore=^/(dist|bin|src)",
+    "release": "node tools/build-release.js"
+  },
+  "license": "UNLICENSED",
+  "devDependencies": {
+    "@electron/packager": "^20.3.1",
+    "@fontsource-variable/archivo": "^6.0.1",
+    "@fontsource-variable/lora": "^6.0.1",
+    "@fontsource-variable/montserrat": "^6.0.1",
+    "@fontsource-variable/oswald": "^6.0.1",
+    "dockview-core": "^8.11.1",
+    "electron": "^45.8.3",
+    "esbuild": "^0.28.2",
+    "pdfjs-dist": "^6.5.438",
+    "playwright-core": "^1.66.1",
+    "qrcode-generator": "^2.0.4"
+  },
+  "dependencies": {
+    "sql.js": "^1.17.0"
+  },
+  "author": "DNRosacena"
+}

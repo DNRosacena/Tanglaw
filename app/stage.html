@@ -1,0 +1,8 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Stage screen</title><link rel="stylesheet" href="screen.css">
+<style>html,body{margin:0;height:100%;background:#000;color:#fff;font-family:Archivo,sans-serif;overflow:hidden}
+body{display:grid;grid-template-rows:auto 1fr auto;padding:2.5vmin 3.5vmin;box-sizing:border-box;gap:2vmin}
+header{display:flex;justify-content:space-between;font-size:4vmin;color:#b9c2c6}#clock{color:#fff;font-weight:600;font-variant-numeric:tabular-nums}
+#now{white-space:pre-wrap;font-weight:650;line-height:1.2;overflow:hidden;min-height:0}#next{white-space:pre-wrap;color:#9dbbff;font-size:4.6vmin;line-height:1.25;max-height:24vh;overflow:hidden;border-top:2px solid #444;padding-top:2vmin}
+#notes{color:#9fd3bd;font-size:3.6vmin;white-space:pre-wrap}#al{color:#ffb3a8}</style>
+<header><span id="t"></span><span id="al"></span><span id="clock"></span></header><div id="now"></div><footer><div id="notes"></div><div id="next"></div></footer>
+<script src="link.js"></script><script src="stage-page.js"></script></html>
