@@ -45,6 +45,9 @@ Blue means selected or next. Red always means on air.
 | heal* | heal, healed, healing |
 | "mark" | The word, when it is also the name of a book |
 
+## Picture shapes
+Select a picture or video in Media, then choose Fit (show all of it), Fill (trim the edges) or Stretch (change its shape to fill the screen). Sources have the same choices in their properties.
+
 ## Wireless TV
 - Miracast TV: press Windows + K, connect, then choose the TV under Projector in Settings.
 - TV browser: turn on "Phones, tablets and TVs on this Wi-Fi" in Settings, then open the address shown there on the TV and enter the code. If Windows Firewall asks, allow private networks. The TV shows slides, pictures and videos, not the camera picture, and it is silent until you press OK on the remote.

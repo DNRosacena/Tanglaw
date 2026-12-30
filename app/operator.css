@@ -55,3 +55,4 @@ dialog{background:var(--panel);color:var(--ink);border:1px solid var(--line);bor
 @media(prefers-reduced-motion:no-preference){.blink{animation:blink 1.2s steps(2,jump-none) infinite}@keyframes blink{50%{opacity:.25}}}
 #boot{position:fixed;inset:0;z-index:200;background:var(--base);display:grid;place-content:center;justify-items:center;gap:8px;text-align:center}#boot h2{font-size:22px}#boot p{margin:0;color:var(--soft);max-width:60ch;user-select:text}#boot div{display:flex;gap:6px;margin-top:8px}
 #banner progress{width:220px;height:10px;accent-color:var(--blue)}
+.seg{display:flex}.seg button+button{border-left-width:0}.seg button.on{background:var(--blue);color:#fff}

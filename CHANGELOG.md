@@ -1,5 +1,9 @@
 # What is new
 
+## 0.6.1
+- Media: choose Fit, Fill or Stretch for each picture and video. It changes on screen right away, and videos keep playing.
+- Sources have the same three choices. Double-click a source to find them.
+
 ## 0.6.0
 - One-click updates. When a new version is out, a bar appears at the top. Press Update, then Restart now.
 - If a new version does not start, Tanglaw goes back to the one before it by itself.

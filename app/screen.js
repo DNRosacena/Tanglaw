@@ -28,8 +28,9 @@ class Screen {
     const fade = f.theme.fade ?? 350, off = f.mode !== 'show';
     const bgKey = JSON.stringify(f.bg);
     if (bgKey !== this.bgKey) { this.bgKey = bgKey; this.swap(this.bg, this.makeBg(f.bg), this.started ? fade : 0); }
-    const cKey = f.mode === 'clear' ? 'clear' : JSON.stringify([f.slide, f.theme]);
-    if (cKey !== this.cKey) { this.cKey = cKey; clearInterval(this.tick); this.player = this.liveEl = null; this.refit = null; this.swap(this.content, f.mode === 'clear' ? null : this.makeContent(f), this.started ? fade : 0); }
+    const fit = f.slide.media && (f.slide.media.fit || 'cover'), cKey = f.mode === 'clear' ? 'clear' : JSON.stringify([f.slide.media ? { ...f.slide, media: { ...f.slide.media, fit: 0 } } : f.slide, f.theme]);
+    if (cKey !== this.cKey) { this.cKey = cKey; clearInterval(this.tick); this.player = this.liveEl = this.mediaEl = null; this.refit = null; this.swap(this.content, f.mode === 'clear' ? null : this.makeContent(f), this.started ? fade : 0); }
+    if (this.mediaEl) this.mediaEl.style.objectFit = fit; // changing the shape never restarts a video
     this.black.style.opacity = f.mode === 'black' || (f.mode === 'logo' && !f.logo) ? 1 : 0;
     if (f.logo && this.logoId !== f.logo) { this.logoId = f.logo; const i = new Image(); i.src = mediaUrl({ id: f.logo }); this.logo.textContent = ''; this.logo.append(i); }
     this.logo.style.opacity = f.mode === 'logo' && f.logo ? 1 : 0;
@@ -48,7 +49,7 @@ class Screen {
     if (s.kind === 'media') {
       const m = s.media, el = document.createElement(m.kind === 'image' ? 'img' : m.kind);
       if (m.kind !== 'image') { el.loop = !!m.loop; el.autoplay = true; el.muted = !this.audio; this.player = el; }
-      if (m.kind !== 'audio') { d.style.background = '#000'; el.className = 'bgm'; el.style.objectFit = m.fit || 'cover'; }
+      if (m.kind !== 'audio') { d.style.background = '#000'; el.className = 'bgm'; this.mediaEl = el; el.style.objectFit = m.fit || 'cover'; }
       el.src = mediaUrl(m); d.append(el); return d;
     }
     if (s.kind === 'live') { const el = this.liveEl = document.createElement('video'); el.autoplay = true; el.muted = !this.audio; el.className = 'bgm'; d.style.background = '#000'; el.srcObject = this.live || null; d.append(el); return d; }

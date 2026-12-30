@@ -80,7 +80,8 @@ class Mixer {
   bgVideo(url) { let v = this.vids.get(url); if (!v) { for (const [k, o] of this.vids) { o.pause(); o.removeAttribute('src'); o.load(); this.vids.delete(k); } v = document.createElement('video'); v.muted = v.loop = true; v.src = url; v.play().catch(() => {}); this.vids.set(url, v); } return v; }
   put(ctx, src, x, y, w, h, fit = 'cover', crop = null) {
     const fw = src.videoWidth || src.naturalWidth || src.width, fh = src.videoHeight || src.naturalHeight || src.height, sx = crop ? crop.l * fw : 0, sy = crop ? crop.t * fh : 0, sw = crop ? fw * (1 - crop.l - crop.r) : fw, sh = crop ? fh * (1 - crop.t - crop.b) : fh; if (!fw || (src.readyState !== undefined && src.readyState < 2)) return false;
-    if (fit === 'contain') { const k = Math.min(w / sw, h / sh); ctx.drawImage(src, sx, sy, sw, sh, x + (w - sw * k) / 2, y + (h - sh * k) / 2, sw * k, sh * k); }
+    if (fit === 'fill') ctx.drawImage(src, sx, sy, sw, sh, x, y, w, h); // stretched
+    else if (fit === 'contain') { const k = Math.min(w / sw, h / sh); ctx.drawImage(src, sx, sy, sw, sh, x + (w - sw * k) / 2, y + (h - sh * k) / 2, sw * k, sh * k); }
     else { const k = Math.max(w / sw, h / sh), cw = w / k, ch = h / k; ctx.drawImage(src, sx + (sw - cw) / 2, sy + (sh - ch) / 2, cw, ch, x, y, w, h); }
     return true;
   }

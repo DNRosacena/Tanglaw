@@ -1,4 +1,24 @@
 (() => {
+  var __defProp = Object.defineProperty;
+  var __defProps = Object.defineProperties;
+  var __getOwnPropDescs = Object.getOwnPropertyDescriptors;
+  var __getOwnPropSymbols = Object.getOwnPropertySymbols;
+  var __hasOwnProp = Object.prototype.hasOwnProperty;
+  var __propIsEnum = Object.prototype.propertyIsEnumerable;
+  var __defNormalProp = (obj, key, value) => key in obj ? __defProp(obj, key, { enumerable: true, configurable: true, writable: true, value }) : obj[key] = value;
+  var __spreadValues = (a, b) => {
+    for (var prop in b || (b = {}))
+      if (__hasOwnProp.call(b, prop))
+        __defNormalProp(a, prop, b[prop]);
+    if (__getOwnPropSymbols)
+      for (var prop of __getOwnPropSymbols(b)) {
+        if (__propIsEnum.call(b, prop))
+          __defNormalProp(a, prop, b[prop]);
+      }
+    return a;
+  };
+  var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
+
   // src/screen-module.js
   var FONT = (f) => '"'.concat(f || "Archivo", '", Archivo, "Segoe UI", sans-serif');
   var netKey = "";
@@ -75,14 +95,15 @@
         this.bgKey = bgKey;
         this.swap(this.bg, this.makeBg(f.bg), this.started ? fade : 0);
       }
-      const cKey = f.mode === "clear" ? "clear" : JSON.stringify([f.slide, f.theme]);
+      const fit = f.slide.media && (f.slide.media.fit || "cover"), cKey = f.mode === "clear" ? "clear" : JSON.stringify([f.slide.media ? __spreadProps(__spreadValues({}, f.slide), { media: __spreadProps(__spreadValues({}, f.slide.media), { fit: 0 }) }) : f.slide, f.theme]);
       if (cKey !== this.cKey) {
         this.cKey = cKey;
         clearInterval(this.tick);
-        this.player = this.liveEl = null;
+        this.player = this.liveEl = this.mediaEl = null;
         this.refit = null;
         this.swap(this.content, f.mode === "clear" ? null : this.makeContent(f), this.started ? fade : 0);
       }
+      if (this.mediaEl) this.mediaEl.style.objectFit = fit;
       this.black.style.opacity = f.mode === "black" || f.mode === "logo" && !f.logo ? 1 : 0;
       if (f.logo && this.logoId !== f.logo) {
         this.logoId = f.logo;
@@ -132,6 +153,7 @@
         if (m.kind !== "audio") {
           d.style.background = "#000";
           el.className = "bgm";
+          this.mediaEl = el;
           el.style.objectFit = m.fit || "cover";
         }
         el.src = mediaUrl(m);
