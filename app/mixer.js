@@ -115,7 +115,7 @@ class Mixer {
   slide(ctx, x, y, w, h) {
     const f = this.frame; ctx.save(); ctx.beginPath(); ctx.rect(x, y, w, h); ctx.clip(); ctx.fillStyle = f?.bg?.color || '#000'; ctx.fillRect(x, y, w, h);
     if (!f || f.mode === 'black') { ctx.fillStyle = '#000'; ctx.fillRect(x, y, w, h); }
-    else if (f.mode === 'logo') { ctx.fillStyle = '#000'; ctx.fillRect(x, y, w, h); if (f.logo) this.put(ctx, this.pic('/media/' + f.logo), x, y, w, h, 'contain'); }
+    else if (f.mode === 'logo') { ctx.fillStyle = '#000'; ctx.fillRect(x, y, w, h); const a = f.logoAt; if (f.logo) a ? this.put(ctx, this.pic('/media/' + f.logo), x + a.x * w, y + a.y * h, a.w * w, a.h * h, 'fill', a.crop) : this.put(ctx, this.pic('/media/' + f.logo), x, y, w, h, 'contain'); }
     else {
       const m = f.slide.kind === 'media' && f.mode === 'show' ? f.slide.media : null;
       if (f.slide.kind === 'live' && f.mode === 'show') { ctx.fillStyle = '#000'; ctx.fillRect(x, y, w, h); if (this.back) this.put(ctx, this.back.v, x, y, w, h); }

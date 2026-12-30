@@ -1,0 +1,39 @@
+/* The opening: a torch is lit, its rings spread like a signal, and the light opens onto the studio. */
+@property --r{syntax:'<length>';inherits:false;initial-value:-4000px}
+.intro{--base:#15171a;--ink:#eef2f6;--soft:#a3abb8;position:absolute;inset:0;overflow:hidden;container-type:size;display:grid;place-content:center;justify-items:center;color:var(--ink);user-select:none;--cx:50%;--cy:calc(50% - 13.4cqmin)}
+.intro .light{display:none}.intro .dark,.intro .light{position:absolute;inset:0}
+@media(prefers-color-scheme:light){.intro{--base:#bfc4cb;--ink:#1a222c;--soft:#434a55}.intro .dark{display:none}.intro .light{display:block}}
+.intro .sky{position:absolute;inset:0;background:radial-gradient(circle at var(--cx) var(--cy),transparent var(--r),#ffe0a0 calc(var(--r) + .7cqmin),#ff9a3b calc(var(--r) + 1.8cqmin),color-mix(in srgb,#c2622c 60%,var(--base)) calc(var(--r) + 5cqmin),color-mix(in srgb,#5fa9d0 32%,var(--base)) calc(var(--r) + 11cqmin),var(--base) calc(var(--r) + 26cqmin))}
+.intro .glow{position:absolute;left:var(--cx);top:var(--cy);width:90cqmin;height:90cqmin;margin:-45cqmin;border-radius:50%;background:radial-gradient(circle,rgba(255,150,60,.34),rgba(255,120,40,.12) 38%,transparent 68%);opacity:0;animation:glow 1s .3s ease-out both,breathe 2.4s 1.5s ease-in-out infinite alternate}
+.intro .mark{position:relative;height:45cqmin;aspect-ratio:496/576}
+.intro .mark svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.intro .ring{transform-origin:50% 39.4%;opacity:0;animation:ring .95s cubic-bezier(.16,.9,.3,1) both,signal 1.9s ease-in-out infinite}
+.intro .r1{animation-delay:.62s,2.1s}.intro .r2{animation-delay:.80s,2.32s}.intro .r3{animation-delay:.98s,2.54s}
+.intro .torch{animation:torch .75s cubic-bezier(.2,.8,.3,1) both}
+.intro .flame{transform-origin:50% 54%;animation:ignite .85s .38s cubic-bezier(.3,.7,.4,1) both,flicker .9s 1.3s ease-in-out infinite alternate}
+.intro .name{position:relative;margin-top:3.6cqmin;font:680 9cqmin/1.1 Archivo,"Segoe UI",sans-serif;letter-spacing:-.012em;white-space:nowrap}
+.intro .name span{display:inline-block;animation:letter .55s calc(1.2s + var(--i)*50ms) cubic-bezier(.2,.8,.3,1) both}
+.intro .say{position:relative;margin:1.2cqmin 0 0;min-height:1.4em;font:450 max(13px,2cqmin)/1.4 Archivo,"Segoe UI",sans-serif;color:var(--soft);animation:letter .5s 3.8s ease-out both} /* only seen when the start is slow */
+.intro.go{pointer-events:none}.intro.skip{opacity:0;transition:opacity .16s;pointer-events:none}
+/* leaving: the rings spread like a signal and the light opens onto the studio */
+.intro.go .sky{animation:open 1.15s .16s cubic-bezier(.55,0,.25,1) both}
+.intro.go .glow{animation:flare .9s ease-out both}
+.intro.go .flame{animation:rise .55s cubic-bezier(.4,0,.6,1) both}
+.intro.go .torch{animation:sink .38s ease-in both}
+.intro.go .ring{animation:spread 1.05s cubic-bezier(.35,0,.35,1) both}
+.intro.go .r3{animation-delay:0s}.intro.go .r2{animation-delay:.09s}.intro.go .r1{animation-delay:.18s}
+.intro.go .name,.intro.go .say{animation:sink .34s ease-in both}
+@keyframes torch{from{opacity:0;transform:translateY(16%)}to{opacity:1;transform:none}}
+@keyframes ignite{0%{opacity:0;transform:scale(.15,.05)}40%{opacity:1;transform:scale(.84,1.22)}62%{transform:scale(1.08,.9)}82%{transform:scale(.97,1.05)}100%{opacity:1;transform:none}}
+@keyframes flicker{from{transform:none}35%{transform:scale(.985,1.025) skewX(-.8deg)}70%{transform:scale(1.012,.99) skewX(.7deg)}to{transform:scale(.99,1.03) skewX(-.4deg)}}
+@keyframes ring{from{opacity:0;transform:scale(.45)}to{opacity:1;transform:none}}
+@keyframes signal{0%,100%{opacity:1}45%{opacity:.42}}
+@keyframes glow{from{opacity:0;transform:scale(.4)}to{opacity:1;transform:none}}
+@keyframes breathe{from{opacity:1}to{opacity:.72}}
+@keyframes letter{from{opacity:0;transform:translateY(.45em)}to{opacity:1;transform:none}}
+@keyframes open{from{--r:-20cqmin}to{--r:112cqmax}}
+@keyframes flare{0%{opacity:1;transform:none}35%{opacity:1;transform:scale(1.7)}100%{opacity:0;transform:scale(3)}}
+@keyframes rise{0%{opacity:1;transform:none}35%{opacity:1;transform:scale(.94,.88)}100%{opacity:0;transform:scale(1.5,1.9)}}
+@keyframes sink{to{opacity:0;transform:translateY(1.6cqmin)}}
+@keyframes spread{0%{opacity:1;transform:none}40%{opacity:.62}78%,100%{opacity:0}100%{opacity:0;transform:scale(7)}}
+@media(prefers-reduced-motion:reduce){.intro *{animation:none!important;opacity:1!important}.intro .glow{opacity:.8!important}.intro.go{opacity:0;transition:opacity .3s}}

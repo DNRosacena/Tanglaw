@@ -114,10 +114,18 @@
       this.black.style.opacity = f.mode === "black" || f.mode === "logo" && !f.logo ? 1 : 0;
       if (f.logo && this.logoId !== f.logo) {
         this.logoId = f.logo;
-        const i = new Image();
+        const i = this.logoEl = new Image(), box = document.createElement("div");
+        i.style.cssText = "position:absolute;object-fit:fill;max-width:none";
+        box.style.cssText = "position:absolute;overflow:hidden";
+        i.onload = () => this.place(i);
         i.src = mediaUrl({ id: f.logo });
+        box.append(i);
         this.logo.textContent = "";
-        this.logo.append(i);
+        this.logo.append(box);
+      }
+      if (f.logo && this.logoEl) {
+        this.logoEl.how = { fit: f.logoAt ? "fill" : "contain", at: f.logoAt };
+        this.place(this.logoEl);
       }
       this.logo.style.opacity = f.mode === "logo" && f.logo ? 1 : 0;
       if (f.alert) this.alert.textContent = f.alert.text;

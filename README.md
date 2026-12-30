@@ -20,15 +20,16 @@ Worship slides for the room and a camera production for people online, in one Wi
 ## The studio
 Every part of the window is a dock. Drag a tab to move it, drop it on another dock to stack them, or drag the lines between docks to resize.
 - Docks menu: show or hide docks, and Lock docks so nothing moves by accident during a service.
-- Layout menu: Studio, Slides only, Streaming, and Reset this layout. Your own arrangement is saved by itself.
+- Layout menu: Studio, Slides only, Streaming, and Reset this layout. Each one keeps your own arrangement by itself, so you can switch and come back to it.
 - The two small buttons on each dock open it in its own window, or make it fill the window.
 - Preview is what comes next in the room. Scene preview is what comes next online. Show now and Transition send them out.
 - Slides in Preview lists every slide of the thing you have lined up. Nobody sees these yet. Slides on screen lists the slides of what the projector is showing now; click one to jump to it.
 - Pictures and videos can be moved, resized and cropped in Preview. Press Show now to send the change to the projector.
+- To resize the logo screen, right-click the Logo button and choose Resize the logo.
 - Right-click almost anything to see what you can do with it.
 - To select several songs, files or service items, Ctrl-click, Shift-click, or drag a box from an empty part of a row. Drag by the name to move them.
 - Studio mode off: clicking a scene sends it online at once.
-- Appearance menu: dark, light, or same as Windows.
+- Appearance menu: dark, light, or same as Windows, and the opening animation on or off. A click or a key also skips it.
 
 Blue means selected or next. Red always means on air.
 

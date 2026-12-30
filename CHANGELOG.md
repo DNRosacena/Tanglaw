@@ -1,5 +1,10 @@
 # What is new
 
+## 0.7.1
+- A new opening animation. Click or press a key to skip it, or turn it off in the Appearance menu.
+- Resize the logo screen. Right-click the Logo button, or press Resize logo under the Room monitor, then drag the corners in Preview.
+- Each layout keeps its own arrangement. Switching to another layout saves the one you leave, and brings back the other as you left it. Reset this layout still gives you the original.
+
 ## 0.7.0
 - Bible: the verses you choose now go together on one slide. Ctrl-click, Shift-click or drag over verses to choose several. To go back to separate slides, use the menu that says "All on one slide".
 - Bible: new default look, “Church blue”: bold white Tahoma on blue, with the reference right below the words. Your other themes are still there. To use it for songs too, right-click it in Themes.

@@ -261,7 +261,7 @@ let cpuWas = null;
 handle('cpu', () => { const t = os.cpus().reduce((a, c) => { const all = Object.values(c.times).reduce((x, y) => x + y); return [a[0] + all, a[1] + c.times.idle]; }, [0, 0]), w = cpuWas; cpuWas = t; return w && t[0] > w[0] ? Math.round(100 * (1 - (t[1] - w[1]) / (t[0] - w[0]))) : 0; });
 handle('displays', displays);
 const updater = new Updater({ T, log, notify: v => tell('update', v), base: process.env.TANGLAW_UPDATES, fetch: (u, o) => net.fetch(u, o) });
-handle('version', () => ({ version: VERSION, windows: process.platform === 'win32', rolledBack: T.rolledBack }));
+handle('version', () => ({ version: VERSION, windows: process.platform === 'win32', intro: !process.env.TANGLAW_NO_INTRO, rolledBack: T.rolledBack }));
 handle('update-check', () => updater.check());
 handle('update-install', () => updater.install());
 handle('started', () => { started = true; log('started'); try { updater.confirm(); } catch (e) { log('confirm', e); } fs.rmSync(MARK, { force: true }); });
