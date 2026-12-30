@@ -70,7 +70,7 @@ Tanglaw checks this page's Releases for a newer version. Press Update, then Rest
 
 ## For developers
 `npm install`, then `node tools/get-ffmpeg.js` and `npm start`.
-- Release: raise `version` in `package.json`, describe it in `CHANGELOG.md`, commit, then push a tag such as `v0.6.1`. GitHub builds it on Windows, runs `test/smoke.js`, and publishes it only if the test passes.
+- Release: raise `version` in `package.json`, describe it in `CHANGELOG.md`, and push to `main`. Then on GitHub open Actions > Windows > Run workflow. GitHub builds it on Windows, runs `test/smoke.js`, and publishes it only if the test passes. Pushing a tag such as `v0.6.1` does the same.
 - `node tools/build-release.js` builds into `dist`. `npm run tv` rebuilds the TV page from `app/screen.js`.
 - `launcher.js`: starts the newest installed version. `lib/updater.js`: downloads and checks updates.
 - `main.js`: windows, storage, network pages. `lib/encoder.js`: recording and RTMP. `lib/easyworship.js`: song import.
