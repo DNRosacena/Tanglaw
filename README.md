@@ -86,6 +86,18 @@ Select a picture or video in Media, then choose Fit (show all of it), Fill (trim
 Echo: Tanglaw never sends a hall its own sound back. It cannot stop a microphone from hearing the speakers in the same room. On the sound desk, do not send the PC's sound channel back into the feed that goes to the PC, and keep unused microphones muted.
 Only one hall can send its camera at a time. Two more can watch.
 
+## Choir: lyrics videos and scores
+Open **Tools > Choir** and choose a piano accompaniment video that shows the sheet music, in 720p or higher. Reading a song of four minutes takes a minute or two.
+
+- Check every slide. The words are usually right, but not always. Press a time to hear that part.
+- Small words under the main words belong to another voice: blue for men, pink for women.
+- **Starts here** moves a slide to the moment now playing. **Split** cuts a slide at the text cursor. **Undo** takes back the last change.
+- **Make lyrics video** saves an MP4 and adds it to Media.
+- The **Score** tab shows the same music as an assembled score. It is a draft: compare it with the video, and fix mistakes in MuseScore.
+- No sheet music in the video? Paste the words, then play the song and press Space at each slide.
+
+Only use videos that you may use this way. A channel can allow its own videos, but copies of a published song may need permission from its publisher.
+
 ## Updates
 Tanglaw checks this page's Releases for a newer version. Press Update, then Restart now. It never updates by itself, and never restarts during a stream or recording. Help > Check for updates looks right away.
 
@@ -96,8 +108,10 @@ Tanglaw checks this page's Releases for a newer version. Press Update, then Rest
 - `launcher.js`: starts the newest installed version. `lib/updater.js`: downloads and checks updates.
 - `main.js`: windows, storage, network pages. `lib/encoder.js`: recording and RTMP. `lib/easyworship.js`: song import.
 - `app/operator.js`: interface. `app/mixer.js`: online picture and sound. `app/screen.js`: projector drawing. `app/logic.js`: songs and verse references.
+- `lib/choir`: the Choir window. `studio.js` handles windows and files, `worker.js` runs the reading in its own process: `pages.js` (still pages from the video), `sheet.js` (staves and note heads), `music.js` (bars and rhythm), `signs.js` (keys, sharps, flats), `words.js` (the words), `slides.js` (slides and second voices), `score.js` (MusicXML and pages). `app/choir.js` is its interface and `app/choir-draw.js` draws the video.
 - Data is kept in `%APPDATA%\Tanglaw\library`.
 
 ## Licences
 Docking: dockview-core, MIT licence (see `app/vendor`).
+Choir: PaddleOCR text model (Apache 2.0), ONNX Runtime (MIT) and Verovio (LGPL 3.0), see `lib/choir/licenses`.
 KJV text: github.com/farskipper/kjv, MIT licence. Words in [brackets] were added by the translators. Ang Biblia (1905): github.com/scrollmapper/bible_databases. Hymns: github.com/dexiadigi-cloud/hymn-desk (words checked against Hymnary.org), the Open Hymnal Project, github.com/emnextech/bible-hymns and other public hymnals. Landscape photos: see `app/bg/CREDITS.md`. Fonts are under the SIL Open Font License (see `app/fonts`). `ffmpeg.exe` is a separate GPL program: source at ffmpeg.org, build from github.com/eugeneware/ffmpeg-static.

@@ -1,7 +1,7 @@
 {
   "name": "tanglaw",
   "productName": "Tanglaw",
-  "version": "0.7.1",
+  "version": "0.8.0",
   "description": "Worship presentation for churches",
   "main": "launcher.js",
   "scripts": {
@@ -25,7 +25,9 @@
     "qrcode-generator": "^2.0.4"
   },
   "dependencies": {
-    "sql.js": "^1.17.0"
+    "onnxruntime-web": "^1.31.1",
+    "sql.js": "^1.17.0",
+    "verovio": "^6.5.0"
   },
   "author": "DNRosacena"
 }

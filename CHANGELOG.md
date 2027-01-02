@@ -1,5 +1,13 @@
 # What is new
 
+## 0.8.0
+- New: Choir, in the Tools menu. Open a piano accompaniment video that shows the sheet music, and Tanglaw makes a lyrics video with the same piano track. It reads the words of every voice and when they are sung. This happens on your PC, without the internet.
+- When another voice sings different words, they appear smaller under the main words: blue for men, pink for women.
+- Check the words beside a live preview before you make the video. You can correct, split, join and retime slides, and add a title, credits and backgrounds.
+- Tanglaw warns you when a video is too blurry to read. For a video without sheet music, paste the words and press Space at each slide.
+- Choir also writes a score from the same video: women on one staff, men on one, the words between them, and the piano below. Save it as a PDF, or open it in MuseScore. It is a draft, so compare it with the video before you print copies.
+- This update is about 31 MB, larger than before, because of the parts that read music and words.
+
 ## 0.7.1
 - A new opening animation. Click or press a key to skip it, or turn it off in the Appearance menu.
 - Resize the logo screen. Right-click the Logo button, or press Resize logo under the Room monitor, then drag the corners in Preview.

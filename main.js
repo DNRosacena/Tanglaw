@@ -1,10 +1,12 @@
 'use strict';
-const { app, BrowserWindow, ipcMain, dialog, screen, protocol, session, shell, powerSaveBlocker, desktopCapturer, safeStorage, nativeTheme, net, Menu } = require('electron');
+const electron = require('electron');
+const { app, BrowserWindow, ipcMain, dialog, screen, protocol, session, shell, powerSaveBlocker, desktopCapturer, safeStorage, nativeTheme, net, Menu } = electron;
 const fs = require('fs'), fsp = fs.promises, path = require('path'), http = require('http'), os = require('os'), crypto = require('crypto');
 const { Readable } = require('stream');
 const { importEasyWorship } = require('./lib/easyworship');
 const { Encoder } = require('./lib/encoder');
 const { Updater } = require('./lib/updater');
+const { ChoirStudio } = require('./lib/choir/studio');
 const VERSION = require('./package.json').version, T = global.tanglaw || { home: __dirname, dir: path.join(__dirname, 'versions'), own: VERSION, newer: () => false, state: {}, save() {} }; T.version = VERSION;
 
 if (process.env.TANGLAW_DATA) app.setPath('userData', process.env.TANGLAW_DATA);
@@ -122,13 +124,13 @@ function createOperator() {
   let sure = false;
   operator.on('close', e => {
     if (sure) return;
-    const busy = encoder.busy(); const live = outs.room;
+    const busy = [...encoder.busy(), ...(choir?.making ? ['lyrics video'] : [])]; const live = outs.room;
     if (!busy.length && !live) return;
     e.preventDefault();
     dialog.showMessageBox(operator, { type: 'warning', buttons: ['Keep running', 'Close Tanglaw'], defaultId: 0, cancelId: 0, message: 'Close Tanglaw?', detail: busy.length ? `This stops the ${busy.join(' and ')} and turns off the projector.` : 'This turns off the projector.' })
       .then(r => { if (r.response === 1) { sure = true; operator.close(); } });
   });
-  operator.on('closed', () => { operator = null; app.quit(); });
+  operator.on('closed', () => { operator = null; if (choir) choir.sure = true; app.quit(); });
 }
 const displays = () => screen.getAllDisplays().map((d, i) => ({ id: d.id, label: `${d.label || 'Screen ' + (i + 1)} (${d.size.width} × ${d.size.height})`, primary: d.id === screen.getPrimaryDisplay().id }));
 function tell(ch, v) { if (operator && !operator.isDestroyed()) operator.webContents.send(ch, v); }
@@ -257,6 +259,8 @@ handle('restore', async () => { const [d] = await pick({ title: 'Choose a Tangla
 handle('pick-folder', async () => (await pick({ properties: ['openDirectory', 'createDirectory'] }))[0] || null);
 handle('open-folder', p => { if (p && fs.existsSync(p) && fs.statSync(p).isDirectory()) shell.openPath(p); });
 handle('set-out', (kind, id) => { if (kind in outs) setOut(kind, id); });
+/* The Choir window makes lyrics videos and scores. A finished video goes straight into Media. */
+let choir = null; handle('choir-window', () => { choir ||= new ChoirStudio({ electron, lib: LIB, root: __dirname, ffmpeg: ffmpegPath, icon: ICON, log, dark: () => nativeTheme.shouldUseDarkColors, lock, added: async f => { const m = await addMedia(f); if (m) { m.loop = false; tell('media-new', m); } } }); choir.open(); });
 let cpuWas = null;
 handle('cpu', () => { const t = os.cpus().reduce((a, c) => { const all = Object.values(c.times).reduce((x, y) => x + y); return [a[0] + all, a[1] + c.times.idle]; }, [0, 0]), w = cpuWas; cpuWas = t; return w && t[0] > w[0] ? Math.round(100 * (1 - (t[1] - w[1]) / (t[0] - w[0]))) : 0; });
 handle('displays', displays);
@@ -304,7 +308,7 @@ app.on('second-instance', () => { if (operator && !operator.isDestroyed()) { if 
 app.whenReady().then(() => {
   protocol.handle('app', req => {
     const u = new URL(req.url); if (u.pathname.startsWith('/link/')) return proxy(req, u.pathname.slice(5), u.search);
-    const f = resolveFile(u.pathname), r = f && openRange(f, req.headers.get('range'));
+    const f = u.pathname.startsWith('/choir/') ? choir?.serve(u.pathname) : resolveFile(u.pathname), r = f && openRange(f, req.headers.get('range'));
     if (!r) return new Response('Not found', { status: 404 });
     return new Response(r.body ? Readable.toWeb(r.body) : null, { status: r.status, headers: r.headers });
   });
